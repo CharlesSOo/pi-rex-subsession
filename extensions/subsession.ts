@@ -209,7 +209,12 @@ export default function (pi: ExtensionAPI) {
         const host = params.machine && params.machine !== LOCAL ? params.machine : LOCAL;
         const cwd = host === LOCAL && params.cwd.startsWith("~/") ? join(homedir(), params.cwd.slice(2)) : params.cwd;
         const id = newId(params.name, params.task, randomBytes(2).toString("hex"));
-        const command = ["pi", "--name", id, ...(params.model ? ["--model", params.model] : []), "--", withReportRequest(params.task, id)];
+        // `rex new -c` falls back to another folder when this one is missing, and Pi would then work
+        // in the wrong place. So the command itself enters the folder first: when that fails it
+        // exits at once, and the adopt step below reports it and removes the session.
+        const enter = 'cd -- "$1" || { echo "no such folder on this machine: $1" >&2; exit 1; }; shift; exec "$@"';
+        const pi_ = ["pi", "--name", id, ...(params.model ? ["--model", params.model] : []), "--", withReportRequest(params.task, id)];
+        const command = ["sh", "-c", enter, "sh", cwd, ...pi_];
         const created = await pi.exec("rex", rexArgs(host, ["new", id, "-c", cwd, "--window", id, "--json", "--", ...command]), { signal, timeout: 60_000 });
         if (created.code !== 0) throw new Error((created.stderr || created.stdout).trim().replace(/^Error: /, ""));
         await rexDo(host, { op: "adopt", id }, signal);

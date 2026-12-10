@@ -128,7 +128,7 @@ export function widgetLines(subs: Iterable<Sub>, now: number): string[] {
 /** What the owner reads when a sub-session finishes, gets stuck, fails or goes away. */
 export function wakeText(w: Wake, report: { path: string; fromSession: boolean } | undefined): string {
   const lines = [`Sub-session ${w.id} on ${place(w.host)}: ${describeState(w)}`];
-  if (report) lines.push(`Report: ${report.path}${report.fromSession ? "" : " (it wrote none; this is the end of its terminal)"}`);
+  if (report) lines.push(report.fromSession ? `Its report: ${report.path}` : `It wrote no report; the end of its terminal is saved at ${report.path}`);
   if (w.state === "blocked") lines.push(`It is waiting. Answer it with subsession send if the brief or the user already settled the question; otherwise ask the user.`);
   if (w.state === "done") lines.push(`It stays open for follow-ups (subsession send) until you close it.`);
   return lines.join("\n");

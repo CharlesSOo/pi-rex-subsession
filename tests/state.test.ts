@@ -88,9 +88,9 @@ test("ago is short", () => {
 
 test("the wake message says what happened, where the report is, and what can be done", () => {
   const done = wakeText({ id: "a", host: "box", state: "done", msg: "a", since: 0 }, { path: "/r/a.md", fromSession: true });
-  expect(done).toBe("Sub-session a on box: done\nReport: /r/a.md\nIt stays open for follow-ups (subsession send) until you close it.");
+  expect(done).toBe("Sub-session a on box: done\nIts report: /r/a.md\nIt stays open for follow-ups (subsession send) until you close it.");
   const blocked = wakeText({ id: "a", host: LOCAL, state: "blocked", kind: "question", msg: "Which branch?", since: 0 }, { path: "/r/a.md", fromSession: false });
   expect(blocked).toContain("Sub-session a on this machine: blocked (question): Which branch?");
-  expect(blocked).toContain("(it wrote none; this is the end of its terminal)");
+  expect(blocked).toContain("It wrote no report; the end of its terminal is saved at /r/a.md");
   expect(blocked).toContain("subsession send");
 });

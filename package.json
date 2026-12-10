@@ -1,11 +1,15 @@
 {
   "name": "pi-rex-subsession",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Sub-sessions for Pi: a full Pi in its own Rex session, started, followed and woken from the session that needs the work",
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "pi": {
-    "extensions": ["./extensions/subsession.ts"]
+    "extensions": [
+      "./extensions/subsession.ts"
+    ]
   },
   "scripts": {
     "test": "bun test",

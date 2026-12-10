@@ -1,16 +1,14 @@
 # pi-rex-subsession
 
-Sub-sessions for [Pi](https://pi.dev): a full Pi session in its own [Rex](https://www.superlogical.com/rex) tab,
-started and tracked like a subagent.
+Sub-sessions for [Pi](https://pi.dev): a full Pi in its own [Rex](https://www.superlogical.com/rex)
+session, started and followed from the session that needs the work.
 
-A subagent is narrow on purpose: a clean prompt, a short tool list, one job. A sub-session is the
-opposite end: a normal Pi, with every tool, skill and project instruction, running where you can
-watch it, on this machine or a server. The session that started it stays free while it works and
-is told when it finishes.
+A subagent is narrow on purpose. A sub-session is a normal Pi session: every tool, skill and project
+instruction, in a Rex session you can open, watch and type into, on this machine or another Rex
+host. The session that started it stays free. It sees a row per sub-session, and it is woken when
+one finishes, gets stuck, fails or exits, with the path of a report file.
 
-It needs [pi-subagents](https://github.com/nicobailon/pi-subagents) and Rex. pi-subagents does the
-placing, the tracking and the wake; this package supplies the agent that makes the child a full
-session.
+This is its own plugin. It needs Pi and Rex, and nothing else.
 
 ## Install
 
@@ -18,53 +16,62 @@ session.
 pi install git:github.com/CharlesSOo/pi-rex-subsession
 ```
 
-Install it on every machine a sub-session should run on: a child looks up its agent on the machine
-it runs on. A sub-session takes the model of the session that starts it unless you set one:
+A sub-session on another machine needs Pi and a Rex server there (`rex hosts` lists the hosts this
+machine knows). The plugin itself is only needed where sub-sessions are started from.
 
-```json
-"subagents": { "agentOverrides": { "subsession": { "model": "provider/model-id", "thinking": "medium" } } }
-```
+## The tool
 
-## Use
+The plugin adds one tool, `subsession`. The model decides when a piece of work deserves one; the
+tool's description tells it what a sub-session costs and when it pays off.
 
-The agent is advertised to the model, so it can choose a sub-session on its own when the work
-calls for one. To start one yourself:
+| Action | Arguments | Does |
+|---|---|---|
+| `start` | `task`, `cwd`, `machine?`, `name?`, `model?` | Starts a Pi on the brief in a new Rex session and returns at once |
+| `send` | `id`, `message` | Types a message into it: an answer, a correction, a follow-up |
+| `list` | | This session's sub-sessions and their state |
+| `close` | `id` | Ends it and removes its Rex session |
 
-```js
-subagent({
-  agent: "subsession",
-  task: "<a full brief: goal, done condition, facts and files, constraints>",
-  cwd: "<project folder>",
-  async: true,
-  options: { machine: "local", context: "fresh" }   // or a pi-subagents machine name for a server
-})
-```
+`machine` is a Rex host label; left out, the sub-session runs on this machine. Where to run is the
+model's call: where the repository lives and is current, what needs this machine (a local browser,
+local files), or what you tell it.
 
-What you get, all from pi-subagents:
+## What you see
 
-- a visible Pi in a new Rex tab, labelled `subagent-<id>`;
-- its state, last activity and model in the parent, like any subagent;
-- a message that wakes the parent when it finishes, with its reply and the path of its session file;
-- `subagent({ action: "steer", id, message })` while it runs.
+- A widget line per sub-session: a mark, its ID, where it runs, its state, and how long it has been
+  in that state. The footer shows the counts.
+- A message in the conversation when a sub-session finishes (`done`), waits for an answer
+  (`blocked`), fails (`error`) or its Pi exits. When the main session is idle the message starts a
+  turn; when it is busy the model reads it between tool calls.
+- The sub-session itself, as a Rex session named after its ID. Open it like any other.
 
-To give it a Rex session of its own, move its tab; it keeps running:
+Nothing waits: the main session takes prompts while sub-sessions work.
 
-```sh
-rex new my-task
-rex window move subagent-<id> --to my-task
-```
+## Reports
+
+Every brief ends with a request to write a short report to `~/.pi/reports/<id>.md` on the
+sub-session's machine. When the sub-session stops, the plugin copies that file (with `rex cp` from
+another host) to `reports/<id>.md` in a folder next to the main session's file, and the message
+gives the path. With no report, the last lines of the sub-session's terminal are saved instead. The
+main session reads the file when it needs the detail, so results stay out of its context.
+
+## How it is split
+
+| Side | Does | Where |
+|---|---|---|
+| Pi | the tool, the widget and footer, the wake message, the report file, which host each sub-session is on | `extensions/subsession.ts`, `src/state.ts` |
+| Rex | the session, its state (Pi reports it with the Program Status protocol), typing into it, carrying the report | `rex/subsession.lua`, `rex/watch.lua`, `rex cp` |
+
+A sub-session belongs to the Pi session that started it. Rex records that on the terminal's label
+(`ID@OWNER`), and every operation and the watcher act only on the caller's own. One `rex do --all
+watch.lua` runs per Rex host in use and reconnects after a sleep or a restart.
 
 ## Limits
 
-These come from how pi-subagents places a child in a terminal:
+- `/new`, `/resume` and a fork start a new Pi session; sub-sessions started before are no longer its
+  own. They keep running in Rex until closed there.
+- The row shows state and time. The model and what it is doing right now are not shown yet.
+- Tried on one machine so far, not across hosts.
 
-- It starts with fresh context and does one piece of work. Once it has finished, the parent cannot
-  resume it; type into its tab, or send text with `rex send`.
-- It cannot start subagents or sub-sessions of its own.
-- On a server it opens in that machine's `subagents` Rex session.
+## Develop
 
-## Planned
-
-- Follow-ups to a finished sub-session through Rex (`rex send`), with a wake when it finishes again.
-- Its own named Rex session from the start, without the manual move.
-- Its report copied back as a file next to the parent's session.
+`bun install`, then `bun test` and `bun run typecheck`. To try a checkout, `pi -e /path/to/pi-rex-subsession`.

@@ -1,0 +1,12 @@
+{
+  "name": "pi-rex-subsession",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sub-sessions for Pi: a full Pi session in its own Rex tab, started and tracked like a subagent",
+  "keywords": ["pi-package"],
+  "pi": {
+    "subagents": {
+      "agents": ["./agents"]
+    }
+  }
+}

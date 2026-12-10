@@ -8,7 +8,8 @@ instruction, in a Rex session you can open, watch and type into, on this machine
 host. The session that started it stays free. It sees a row per sub-session, and it is woken when
 one finishes, gets stuck, fails or exits, with the path of a report file.
 
-This is its own plugin. It needs Pi and Rex, and nothing else.
+This is its own plugin. It needs Pi and Rex, and nothing else. [pi-orchestrator](https://github.com/CharlesSOo/pi-orchestrator)
+builds on it, but nothing here needs that package.
 
 ## Install
 
@@ -21,7 +22,8 @@ pi install -l git:github.com/CharlesSOo/pi-rex-subsession
 ```
 
 `-l` writes the package into that folder's `.pi/settings.json`, so only a Pi started there has the
-tool. Installed for the whole user instead, every session would have it. Inside a sub-session the
+tool. Pi loads a folder's packages only once you trust the folder: it asks the first time you start
+Pi there, and `pi -a` trusts it for one run. Installed for the whole user instead, every session would have it. Inside a sub-session the
 plugin switches itself off, so sub-sessions never start their own.
 
 A sub-session on another machine needs Pi and a Rex server there (`rex hosts` lists the hosts this

@@ -10,7 +10,8 @@ not a narrow child inside the parent, it is a peer session.
 
 This plugin gives the session that starts them the interface it already knows from subagents:
 start one with a task, carry on, be woken with the result as a file, steer it, stop it, and see a
-row for each while they run.
+row for each while they run. The other side needs nothing installed: a sub-session is an ordinary Pi
+in an ordinary Rex session.
 
 It needs Pi and Rex, and nothing else.
 
@@ -37,7 +38,7 @@ The same shape as the `subagent` tool, so nothing new has to be learned:
 | When it stops | the parent is woken with the result | the parent is woken with the state and the report's path |
 | The result | a file under the parent's session folder | a file under the parent's session folder |
 | Follow it | `status` | `status` |
-| Talk to it | `steer`, `resume` | `steer`, `resume` |
+| Talk to it | `steer`, or `resume` once it has ended | `steer`, at any time |
 | End it | `stop` | `stop` |
 | While it runs | a row in the parent | a row in the parent |
 
@@ -48,7 +49,7 @@ What is different, and why you would pick one:
 | What it is | a child with one role's tools and prompt | a normal Pi session, with everything one has |
 | Where it lives | a run that belongs to the parent | its own Rex session, on any Rex host |
 | You | get its result | can open it, watch it and type into it |
-| After it finishes | it is over; `resume` starts a new child from its saved session | its Pi stays open with its context until you `stop` it |
+| After it finishes | it is over; `resume` starts a new child from its saved session | its Pi stays open with its context until you `stop` it, so there is nothing to resume |
 | Cost | small: a narrow context | a whole session's context |
 
 So: a subagent for a narrow job whose answer you want back, a sub-session for a piece of work big
@@ -62,19 +63,17 @@ One tool, `subsession`.
 | Call | Does |
 |---|---|
 | `subsession({ task, cwd, machine?, name?, model? })` | Starts a Pi on the brief in a new Rex session and returns at once |
-| `subsession({ action: "status" })` | This session's sub-sessions: where each runs, its state, for how long |
-| `subsession({ action: "status", id })` | One sub-session, with its model and the last lines of its screen |
-| `subsession({ action: "steer", id, message })` | A message to one that is working: a correction, more context |
-| `subsession({ action: "resume", id, message })` | The next task, or an answer, for one that has finished or is waiting |
+| `subsession({ action: "status" })` | This session's sub-sessions: where each runs, its model, its state, for how long |
+| `subsession({ action: "steer", id, message })` | Types a message into it: a correction while it works, an answer when it waits, the next task when it has finished |
 | `subsession({ action: "stop", id })` | Ends it and removes its Rex session |
 
 - `task` is the whole brief. The sub-session knows nothing else.
 - `cwd` is the folder to work in, a path on the machine it runs on. A folder that does not exist is
   an error, not a session somewhere else.
 - `machine` is a Rex host label. Left out, it runs on this machine.
-- `steer` and `resume` both type the message into the session, whose context is intact. They are
-  two names because that is how subagents are addressed: `steer` for one that is running, `resume`
-  for one that has stopped.
+- The tool does only what needs the plugin: starting one, the wake, the rows, the report. A
+  sub-session is an ordinary Rex session named after its ID, so everything else is plain `rex`:
+  `rex capture -s <id>` to read its screen, `rex forward open` for a port it serves.
 
 Nothing waits. Every call returns at once, and the session that made it takes prompts while
 sub-sessions work.
@@ -117,10 +116,11 @@ at once, one that wrote no report, a missing folder, close.
 Not built yet:
 
 - **The subagent names.** The tool's actions are still `start`, `send`, `list` and `close`. They
-  become the default call, `steer` and `resume`, `status`, and `stop`.
-- **`status` for one sub-session**, with its model and the last lines of its screen.
+  become the default call, `steer`, `status` and `stop`.
 - **The model and the current activity in the row.** A row shows the name, the place, the state
   and the time.
+- **How long it ran, in the wake message**, and a line in the report request asking for anything
+  about the brief or the machine that got in its way.
 - **Another host.** Nothing has been tried across machines yet, including `rex cp` of the report.
 
 Limits that stay:

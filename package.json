@@ -1,6 +1,6 @@
 {
   "name": "pi-rex-subsession",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Sub-sessions for Pi: a full Pi in its own Rex session, started, followed and woken from the session that needs the work",
   "keywords": [

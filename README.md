@@ -12,12 +12,20 @@ This is its own plugin. It needs Pi and Rex, and nothing else.
 
 ## Install
 
+Install it in the folder of the session that should manage sub-sessions, your orchestrator, and
+nowhere else:
+
 ```sh
-pi install git:github.com/CharlesSOo/pi-rex-subsession
+cd /path/to/orchestrator
+pi install -l git:github.com/CharlesSOo/pi-rex-subsession
 ```
 
+`-l` writes the package into that folder's `.pi/settings.json`, so only a Pi started there has the
+tool. Installed for the whole user instead, every session would have it. Inside a sub-session the
+plugin switches itself off, so sub-sessions never start their own.
+
 A sub-session on another machine needs Pi and a Rex server there (`rex hosts` lists the hosts this
-machine knows). The plugin itself is only needed where sub-sessions are started from.
+machine knows). The plugin is not needed on that machine.
 
 ## The tool
 

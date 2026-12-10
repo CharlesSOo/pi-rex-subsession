@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.2] - 2026-12-10
+
+- The plugin does nothing inside a sub-session, so sub-sessions cannot start their own.
+- The README says to install it in the orchestrator folder only.
+
 ## [0.2.1] - 2026-12-10
 
 - Starting a sub-session in a folder that does not exist now fails with an error and leaves no

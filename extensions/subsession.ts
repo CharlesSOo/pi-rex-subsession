@@ -47,6 +47,10 @@ interface Details {
 }
 
 export default function (pi: ExtensionAPI) {
+  // A sub-session is marked when it is started (see `enter` below). Inside one this plugin does
+  // nothing: only the session that starts sub-sessions manages them, and they do not nest.
+  if (process.env.PI_SUBSESSION_ID) return;
+
   const subs = new Map<string, Sub>();
   /** Where each sub-session of this Pi session runs. Rebuilt from the session's entries on start. */
   const hostOf = new Map<string, string>();
@@ -212,9 +216,9 @@ export default function (pi: ExtensionAPI) {
         // `rex new -c` falls back to another folder when this one is missing, and Pi would then work
         // in the wrong place. So the command itself enters the folder first: when that fails it
         // exits at once, and the adopt step below reports it and removes the session.
-        const enter = 'cd -- "$1" || { echo "no such folder on this machine: $1" >&2; exit 1; }; shift; exec "$@"';
+        const enter = 'cd -- "$1" || { echo "no such folder on this machine: $1" >&2; exit 1; }; export PI_SUBSESSION_ID="$2"; shift 2; exec "$@"';
         const pi_ = ["pi", "--name", id, ...(params.model ? ["--model", params.model] : []), "--", withReportRequest(params.task, id)];
-        const command = ["sh", "-c", enter, "sh", cwd, ...pi_];
+        const command = ["sh", "-c", enter, "sh", cwd, id, ...pi_];
         const created = await pi.exec("rex", rexArgs(host, ["new", id, "-c", cwd, "--window", id, "--json", "--", ...command]), { signal, timeout: 60_000 });
         if (created.code !== 0) throw new Error((created.stderr || created.stdout).trim().replace(/^Error: /, ""));
         await rexDo(host, { op: "adopt", id }, signal);

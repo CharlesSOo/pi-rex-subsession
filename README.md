@@ -1,5 +1,9 @@
 # pi-rex-subsession
 
+> **Not in use (2026-12-10).** pi-orchestrator went back to pi-subagents only: its children already
+> run in Rex tabs and can be steered and resumed, and in practice the model chose them almost every
+> time. This repository is left as it was at v0.2.2; the 0.3.0 changes described below were not built.
+
 Sub-sessions for [Pi](https://pi.dev): agents that are whole Pi sessions, each in its own
 [Rex](https://www.superlogical.com/rex) session, managed the way you manage subagents.
 
